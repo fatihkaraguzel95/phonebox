@@ -38,7 +38,7 @@ Then run from a **non-elevated** PowerShell (PhoneBox's setup refuses an elevate
 
 ```powershell
 $f = Join-Path $env:TEMP 'pb-yt-install.ps1'
-Invoke-WebRequest -UseBasicParsing https://raw.githubusercontent.com/fatihkaraguzel95/phonebox/youtube-sync/extras/youtube-sync/install.ps1 -OutFile $f
+Invoke-WebRequest -UseBasicParsing https://raw.githubusercontent.com/fatihkaraguzel95/phonebox/main/extras/youtube-sync/install.ps1 -OutFile $f
 powershell -NoProfile -ExecutionPolicy Bypass -File $f -Yes -NoOpen
 ```
 
@@ -152,4 +152,4 @@ Other origins get 403. The phone reaches the server only over USB (`adb reverse`
 - Bump `extension/manifest.json` `version` on extension changes and `?v=` in `$PlayerUrl` on player changes.
 - Check before committing: `node --check extension/*.js`; PowerShell parse:
   `[Management.Automation.Language.Parser]::ParseFile($f,[ref]$null,[ref]$errors)`.
-- Work on the `youtube-sync` branch; `main` follows upstream (`ersinkoc/phonebox`).
+- `main` = upstream (`ersinkoc/phonebox`) + this extra; pull upstream changes into `main`, keep the extra under `extras/youtube-sync/`.

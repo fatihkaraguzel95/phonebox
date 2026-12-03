@@ -6,7 +6,7 @@
 .DESCRIPTION
   Run it from a normal PowerShell window (not "Run as administrator"):
 
-    irm https://raw.githubusercontent.com/fatihkaraguzel95/phonebox/youtube-sync/extras/youtube-sync/install.ps1 | iex
+    irm https://raw.githubusercontent.com/fatihkaraguzel95/phonebox/main/extras/youtube-sync/install.ps1 | iex
 
   Or from a clone: .\extras\youtube-sync\install.ps1
 
@@ -22,7 +22,7 @@ param(
     [switch]$NoSnagit,
     [switch]$Yes,        # unattended: PhoneBox's setup takes its default answers (for agents and scripts)
     [switch]$NoOpen,     # do not open the browser's extensions page and the extension folder
-    [string]$Branch = 'youtube-sync'
+    [string]$Branch = 'main'
 )
 
 $ErrorActionPreference = 'Stop'

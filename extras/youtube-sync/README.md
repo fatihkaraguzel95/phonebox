@@ -14,7 +14,7 @@ aynı video, aynı saniye. Ses PC'den gelir, telefon varsayılan olarak sessizdi
 Normal bir PowerShell penceresinde (yönetici olarak değil):
 
 ```powershell
-irm https://raw.githubusercontent.com/fatihkaraguzel95/phonebox/youtube-sync/extras/youtube-sync/install.ps1 | iex
+irm https://raw.githubusercontent.com/fatihkaraguzel95/phonebox/main/extras/youtube-sync/install.ps1 | iex
 ```
 
 Komut sırayla:

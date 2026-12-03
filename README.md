@@ -1,3 +1,8 @@
+> **Bu fork'ta ek:** [YouTube Sync](extras/youtube-sync/) — tarayıcıdaki YouTube sekmesi telefonda aynı saniyede
+> (ses PC'den), ⏮ ⏭ ve ses düğmeleriyle. Her şeyi tek komutla kurar:
+> `irm https://raw.githubusercontent.com/fatihkaraguzel95/phonebox/main/extras/youtube-sync/install.ps1 | iex`
+> · AI ajanları için: [AGENTS.md](AGENTS.md)
+
 <p align="center"><img src="agent/PhoneBox.Agent/phonebox.ico" width="72" alt="PhoneBox icon"></p>
 
 <h1 align="center">PhoneBox</h1>
