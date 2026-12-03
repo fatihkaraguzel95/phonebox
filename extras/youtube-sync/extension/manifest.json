@@ -1,0 +1,13 @@
+{
+  "manifest_version": 3,
+  "name": "PhoneBox YouTube Sync",
+  "version": "1.0.1",
+  "description": "Bağlanan sekmedeki YouTube videosunu PhoneBox telefonunda aynı saniyede, sessiz gösterir.",
+  "permissions": ["storage", "scripting", "tabs"],
+  "host_permissions": ["https://www.youtube.com/*", "https://m.youtube.com/*", "http://localhost:8766/*"],
+  "background": { "service_worker": "background.js" },
+  "action": { "default_title": "Bu sekmeyi telefona bağla" },
+  "content_scripts": [
+    { "matches": ["https://www.youtube.com/*", "https://m.youtube.com/*"], "js": ["content.js"], "run_at": "document_idle" }
+  ]
+}
