@@ -4,7 +4,7 @@ Brave'de (veya Chrome / Edge) bağladığınız YouTube sekmesini PhoneBox telef
 aynı video, aynı saniye. Ses PC'den gelir, telefon varsayılan olarak sessizdir.
 
 - Oynat / durdur, ileri-geri sarma ve hız telefona yansır.
-- Telefondaki panelde **⏭** bağlı sekmeyi sonraki videoya geçirir, **🔇/🔊** telefonun sesini açar/kapatır.
+- Telefondaki panelde **⏮ ⏭** bağlı sekmeyi önceki / sonraki videoya geçirir, **🔇/🔊** telefonun sesini açar/kapatır.
 - Kurulum, panelin **Snip** kısayolunu (Snagit kuruluysa) Snagit'e bağlar.
 
 ## Kurulum (tek komut)

@@ -39,15 +39,21 @@
   for (const ev of ['play', 'pause', 'seeked', 'ratechange', 'loadedmetadata', 'ended']) document.addEventListener(ev, report, true);
   document.addEventListener('yt-navigate-finish', report);
 
-  // "next" from the phone: the player's own next button (playlist or up next), or the next Short
+  // "next" / "prev" from the phone: the player's own buttons (playlist or up next), the next or previous Short, and
+  // for "prev" outside a playlist the video watched before (browser history)
+  const shown = (el) => el && el.offsetParent !== null && getComputedStyle(el).display !== 'none';
   chrome.runtime.onMessage.addListener((msg) => {
-    if (msg?.type !== 'cmd' || msg.cmd !== 'next' || !current()) return;
-    const short = location.pathname.startsWith('/shorts/');
-    const button = short
-      ? document.querySelector('#navigation-button-down button, #navigation-button-down')
-      : document.querySelector('#movie_player .ytp-next-button');
-    if (button) button.click();
-    else document.dispatchEvent(new KeyboardEvent('keydown', { key: 'N', code: 'KeyN', keyCode: 78, shiftKey: true, bubbles: true }));
+    if (msg?.type !== 'cmd' || !['next', 'prev'].includes(msg.cmd) || !current()) return;
+    const next = msg.cmd === 'next';
+    if (location.pathname.startsWith('/shorts/')) {
+      const nav = document.querySelector(next ? '#navigation-button-down button, #navigation-button-down' : '#navigation-button-up button, #navigation-button-up');
+      if (nav) nav.click();
+    } else {
+      const button = document.querySelector(next ? '#movie_player .ytp-next-button' : '#movie_player .ytp-prev-button');
+      if (shown(button)) button.click();
+      else if (next) document.dispatchEvent(new KeyboardEvent('keydown', { key: 'N', code: 'KeyN', keyCode: 78, shiftKey: true, bubbles: true }));
+      else history.back();
+    }
     setTimeout(report, 300);
   });
   const timer = setInterval(report, 1000);

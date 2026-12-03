@@ -6,7 +6,7 @@
 #>
 $Port = 8766
 # the query changes with each player version, so that saving it makes PhoneBox reload the page on the phone
-$PlayerUrl = "http://localhost:$Port/player?v=2"
+$PlayerUrl = "http://localhost:$Port/player?v=3"
 $PhoneBox = 'http://127.0.0.1:8765'
 [Console]::OutputEncoding = [Text.Encoding]::UTF8
 
@@ -18,16 +18,19 @@ $Player = @'
 html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:Roboto,"Segoe UI",system-ui,sans-serif;color:#9aa4b2}
 #p,#p iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 #msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;font-size:18px;line-height:1.5}
-#snd,#next{position:absolute;bottom:12px;width:56px;height:56px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:26px;z-index:2}
-#snd{right:12px}#next{right:80px}#next:active{background:rgba(255,255,255,.3)}
+#snd,#next,#prev{position:absolute;bottom:12px;width:56px;height:56px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:26px;z-index:2}
+#snd{right:12px}#next{right:80px}#prev{right:148px}#next:active,#prev:active{background:rgba(255,255,255,.3)}
 </style></head><body>
 <div id="p"></div>
 <div id="msg">Brave'de bir YouTube sekmesini açıp araç çubuğundaki PhoneBox düğmesine basın.</div>
+<button id="prev" aria-label="Önceki video" hidden>⏮</button>
 <button id="next" aria-label="Sonraki video" hidden>⏭</button>
 <button id="snd" aria-label="Telefonun sesi"></button>
 <script>
-const msg = document.getElementById('msg'), snd = document.getElementById('snd'), next = document.getElementById('next');
-next.onclick = () => fetch('/command', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{"cmd":"next"}' }).catch(() => {});
+const msg = document.getElementById('msg'), snd = document.getElementById('snd'), next = document.getElementById('next'), prev = document.getElementById('prev');
+const command = (cmd) => fetch('/command', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ cmd }) }).catch(() => {});
+next.onclick = () => command('next');
+prev.onclick = () => command('prev');
 let player = null, ready = false, current = null, lastSeek = 0;
 let soundOn = false;
 try { soundOn = localStorage.getItem('sound') === '1'; } catch (_) {}
@@ -55,7 +58,7 @@ async function tick() {
   const sent = performance.now();
   try { s = await (await fetch('/state', { cache: 'no-store' })).json(); } catch (_) { msg.style.display = 'flex'; msg.textContent = 'PC\'deki eşitleme sunucusuna ulaşılamıyor.'; return; }
   const rtt = performance.now() - sent;
-  next.hidden = !(s.linked && s.id);
+  next.hidden = prev.hidden = !(s.linked && s.id);
   if (!s.linked || !s.id) {
     msg.style.display = 'flex';
     msg.textContent = s.linked ? 'Bağlı sekmede bir YouTube videosu açın.' : 'Brave\'de bir YouTube sekmesini açıp araç çubuğundaki PhoneBox düğmesine basın.';
@@ -158,7 +161,7 @@ try { $listener.Start() } catch { exit 0 }   # already running
 $state = @{ linked = $false; id = $null; t = $null; paused = $true; rate = 1 }
 $clock = [Diagnostics.Stopwatch]::StartNew()
 $receivedAt = 0
-$command = $null   # a command from the phone for the linked tab (next video)
+$command = $null   # a command from the phone for the linked tab (next / prev video)
 $nextReverse = 0
 $pending = $listener.GetContextAsync()
 while ($listener.IsListening) {
@@ -178,7 +181,7 @@ while ($listener.IsListening) {
             # from the player page on the phone; held until the extension's next state report picks it up
             if ("$($req.Headers['Origin'])" -ne "http://localhost:$Port") { Send-Response $ctx 403 'text/plain' 'forbidden'; continue }
             $body = (New-Object IO.StreamReader($req.InputStream, [Text.Encoding]::UTF8)).ReadToEnd() | ConvertFrom-Json
-            if ($body.cmd -eq 'next' -and $state.linked) { $command = 'next' }
+            if ($body.cmd -in 'next', 'prev' -and $state.linked) { $command = "$($body.cmd)" }
             Send-Response $ctx 204 'text/plain' ''
         } elseif ($req.HttpMethod -eq 'POST' -and ($path -eq '/state' -or $path -eq '/link')) {
             # only the extension sends these; a web page in a browser carries its own http(s) Origin

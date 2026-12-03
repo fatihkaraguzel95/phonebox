@@ -126,4 +126,4 @@ try { Start-Process explorer.exe $extension } catch { }
 
 Write-Step 'Hazır'
 Write-Info 'Kullanım: bir YouTube sekmesinde PhoneBox YouTube Sync düğmesine basın (yeşil ON).'
-Write-Info 'Telefon aynı videoyu aynı saniyede, sessiz gösterir; panelde ⏭ sonraki video, 🔇/🔊 telefonun sesi.'
+Write-Info 'Telefon aynı videoyu aynı saniyede, sessiz gösterir; panelde ⏮ ⏭ önceki / sonraki video, 🔇/🔊 telefonun sesi.'
