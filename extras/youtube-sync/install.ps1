@@ -20,6 +20,8 @@
 param(
     [switch]$SkipPhoneBox,
     [switch]$NoSnagit,
+    [switch]$Yes,        # unattended: PhoneBox's setup takes its default answers (for agents and scripts)
+    [switch]$NoOpen,     # do not open the browser's extensions page and the extension folder
     [string]$Branch = 'youtube-sync'
 )
 
@@ -30,7 +32,7 @@ $ProgressPreference = 'SilentlyContinue'
 $Raw = "https://raw.githubusercontent.com/fatihkaraguzel95/phonebox/$Branch"
 $PhoneBox = 'http://127.0.0.1:8765'
 $Target = Join-Path $env:LOCALAPPDATA 'PhoneBox\youtube-sync'
-$Files = @('phonebox-yt-server.ps1', 'extension/manifest.json', 'extension/background.js', 'extension/content.js')
+$Files = @('phonebox-yt-server.ps1', 'open-extensions.ps1', 'extension/manifest.json', 'extension/background.js', 'extension/content.js')
 
 function Write-Step([string]$Text) { Write-Host ''; Write-Host "==> $Text" -ForegroundColor Cyan }
 function Write-Ok([string]$Text) { Write-Host "    OK  $Text" -ForegroundColor Green }
@@ -41,8 +43,10 @@ function Write-Caution([string]$Text) { Write-Host "    !   $Text" -ForegroundCo
 if (-not $SkipPhoneBox) {
     Write-Step 'PhoneBox kuruluyor (setup.ps1)'
     $local = if ($PSScriptRoot) { Join-Path $PSScriptRoot '..\..\setup.ps1' }
-    if ($local -and (Test-Path $local)) { & $local }
-    else { & ([scriptblock]::Create((Invoke-RestMethod -UseBasicParsing "$Raw/setup.ps1"))) }
+    $setupArgs = @{}
+    if ($Yes) { $setupArgs['Yes'] = $true }
+    if ($local -and (Test-Path $local)) { & $local @setupArgs }
+    else { & ([scriptblock]::Create((Invoke-RestMethod -UseBasicParsing "$Raw/setup.ps1"))) @setupArgs }
 }
 
 # 2. Sync server and extension
@@ -105,6 +109,30 @@ if (-not $NoSnagit) {
     }
 }
 
+# 3b. "Extensions" shortcut, first on the panel: opens the default browser's extensions page
+Write-Step 'Eklentiler kısayolu'
+try {
+    $res = Invoke-WebRequest -UseBasicParsing "$PhoneBox/api/settings" -TimeoutSec 5
+    $cfg = [Text.Encoding]::UTF8.GetString($res.RawContentStream.ToArray()) | ConvertFrom-Json
+    $opener = Join-Path $Target 'open-extensions.ps1'
+    $shortcut = [pscustomobject]@{
+        id = 'extensions'; label = 'Eklentiler'; icon = '🧩'; color = '#8b5cf6'; toggle = $false
+        cmd = (Join-Path $env:WINDIR 'System32\WindowsPowerShell\v1.0\powershell.exe')
+        args = "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$opener`""
+    }
+    $others = @(@($cfg.shortcuts) | Where-Object { $_.id -ne 'extensions' })
+    $first = @($cfg.shortcuts)[0]
+    if ($first.id -eq 'extensions' -and $first.args -eq $shortcut.args -and $first.cmd -eq $shortcut.cmd) { Write-Ok 'Eklentiler kısayolu zaten en başta' }
+    else {
+        $cfg.shortcuts = @($shortcut) + $others
+        $headers = @{}
+        if ($res.Headers['X-Config-Version']) { $headers['X-Config-Version'] = "$($res.Headers['X-Config-Version'])" }
+        $body = [Text.Encoding]::UTF8.GetBytes(($cfg | ConvertTo-Json -Depth 50))
+        Invoke-WebRequest -UseBasicParsing "$PhoneBox/api/settings" -Method Put -Headers $headers -ContentType 'application/json; charset=utf-8' -Body $body -TimeoutSec 10 | Out-Null
+        Write-Ok 'Panelin Shortcuts sayfasına en başa "Eklentiler" eklendi'
+    }
+} catch { Write-Caution "PhoneBox ayarlarına ulaşılamadı ($($_.Exception.Message)); Eklentiler kısayolu eklenmedi." }
+
 # 4. Extension
 Write-Step 'Tarayıcı eklentisi'
 $extension = Join-Path $Target 'extension'
@@ -121,8 +149,10 @@ Write-Info "  1. $(if ($page) { $page } else { 'Tarayıcının eklentiler sayfas
 Write-Info "  2. 'Paketlenmemiş öğe yükle' > $extension"
 Write-Info '  3. PhoneBox YouTube Sync düğmesini araç çubuğuna sabitleyin.'
 Write-Info "Güncellemeden sonra aynı sayfada eklentinin yenile düğmesine basın."
-if ($browser) { try { Start-Process $browser $page } catch { } }
-try { Start-Process explorer.exe $extension } catch { }
+if (-not $NoOpen) {
+    if ($browser) { try { Start-Process $browser $page } catch { } }
+    try { Start-Process explorer.exe $extension } catch { }
+}
 
 Write-Step 'Hazır'
 Write-Info 'Kullanım: bir YouTube sekmesinde PhoneBox YouTube Sync düğmesine basın (yeşil ON).'
