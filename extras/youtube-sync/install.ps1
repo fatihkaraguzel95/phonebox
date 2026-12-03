@@ -32,7 +32,7 @@ $ProgressPreference = 'SilentlyContinue'
 $Raw = "https://raw.githubusercontent.com/fatihkaraguzel95/phonebox/$Branch"
 $PhoneBox = 'http://127.0.0.1:8765'
 $Target = Join-Path $env:LOCALAPPDATA 'PhoneBox\youtube-sync'
-$Files = @('phonebox-yt-server.ps1', 'open-extensions.ps1', 'extension/manifest.json', 'extension/background.js', 'extension/content.js')
+$Files = @('phonebox-yt-server.ps1', 'extension/manifest.json', 'extension/background.js', 'extension/content.js', 'extension/phonebox-ui.js')
 
 function Write-Step([string]$Text) { Write-Host ''; Write-Host "==> $Text" -ForegroundColor Cyan }
 function Write-Ok([string]$Text) { Write-Host "    OK  $Text" -ForegroundColor Green }
@@ -109,29 +109,21 @@ if (-not $NoSnagit) {
     }
 }
 
-# 3b. "Extensions" shortcut, first on the panel: opens the default browser's extensions page
-Write-Step 'Eklentiler kısayolu'
+# 3b. An earlier version put an "Eklentiler" panel shortcut first; the 🧩 button in the settings page's top bar
+# (from the extension) replaces it
 try {
     $res = Invoke-WebRequest -UseBasicParsing "$PhoneBox/api/settings" -TimeoutSec 5
     $cfg = [Text.Encoding]::UTF8.GetString($res.RawContentStream.ToArray()) | ConvertFrom-Json
-    $opener = Join-Path $Target 'open-extensions.ps1'
-    $shortcut = [pscustomobject]@{
-        id = 'extensions'; label = 'Eklentiler'; icon = '🧩'; color = '#8b5cf6'; toggle = $false
-        cmd = (Join-Path $env:WINDIR 'System32\WindowsPowerShell\v1.0\powershell.exe')
-        args = "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$opener`""
-    }
-    $others = @(@($cfg.shortcuts) | Where-Object { $_.id -ne 'extensions' })
-    $first = @($cfg.shortcuts)[0]
-    if ($first.id -eq 'extensions' -and $first.args -eq $shortcut.args -and $first.cmd -eq $shortcut.cmd) { Write-Ok 'Eklentiler kısayolu zaten en başta' }
-    else {
-        $cfg.shortcuts = @($shortcut) + $others
+    if (@($cfg.shortcuts) | Where-Object { $_.id -eq 'extensions' }) {
+        $cfg.shortcuts = @(@($cfg.shortcuts) | Where-Object { $_.id -ne 'extensions' })
         $headers = @{}
         if ($res.Headers['X-Config-Version']) { $headers['X-Config-Version'] = "$($res.Headers['X-Config-Version'])" }
         $body = [Text.Encoding]::UTF8.GetBytes(($cfg | ConvertTo-Json -Depth 50))
         Invoke-WebRequest -UseBasicParsing "$PhoneBox/api/settings" -Method Put -Headers $headers -ContentType 'application/json; charset=utf-8' -Body $body -TimeoutSec 10 | Out-Null
-        Write-Ok 'Panelin Shortcuts sayfasına en başa "Eklentiler" eklendi'
+        Write-Ok 'Eski "Eklentiler" kısayolu kaldırıldı'
     }
-} catch { Write-Caution "PhoneBox ayarlarına ulaşılamadı ($($_.Exception.Message)); Eklentiler kısayolu eklenmedi." }
+} catch { }
+Remove-Item (Join-Path $Target 'open-extensions.ps1') -ErrorAction SilentlyContinue
 
 # 4. Extension
 Write-Step 'Tarayıcı eklentisi'

@@ -21,8 +21,7 @@ PhoneBox agent (127.0.0.1:8765) ── page "youtube", Custom HTML widget (url =
 |---|---|
 | `install.ps1` | One-shot installer: PhoneBox (`../../setup.ps1`), sync files, autostart, Snip → Snagit, extension hints |
 | `phonebox-yt-server.ps1` | HttpListener on `http://localhost:8766/`; serves `/player`, keeps the state, keeps `adb reverse` alive, creates the PhoneBox page on link |
-| `extension/` | MV3 extension: `background.js` (link toggle, forwarding, commands), `content.js` (reads the player, runs next/prev) |
-| `open-extensions.ps1` | Opens the default browser's extensions page (the panel's first shortcut, **Eklentiler**) |
+| `extension/` | MV3 extension: `background.js` (link toggle, forwarding, commands, opens the extensions page), `content.js` (reads the player, runs next/prev), `phonebox-ui.js` (🧩 button in the PhoneBox settings page's top bar) |
 
 Installed locations: `%LOCALAPPDATA%\PhoneBox\youtube-sync\` (server + `extension\`), autostart shortcut
 `%APPDATA%\Microsoft\Windows\Start Menu\Programs\Startup\PhoneBox YouTube.lnk`.
@@ -57,9 +56,9 @@ Browsers do not let a script silently install an extension from outside their st
 
 **A. Desktop automation (computer use / UI automation), recommended.**
 1. Open `brave://extensions` (Chrome: `chrome://extensions`, Edge: `edge://extensions`). Chromium browsers **ignore**
-   these addresses on the command line (`brave.exe brave://extensions` only opens a new tab); run
-   `%LOCALAPPDATA%\PhoneBox\youtube-sync\open-extensions.ps1` instead (exit 0 = typed into the browser, 1 = no
-   browser found, 2 = the browser did not get the focus, nothing typed), or tap **Eklentiler** on the phone.
+   these addresses on the command line (`brave.exe brave://extensions` only opens a new tab): focus the browser
+   and type the address into the omnibox (Ctrl+L). Once the extension is loaded, the 🧩 button left of the language
+   menu on the PhoneBox settings page (`http://127.0.0.1:8765`) opens it.
    The browser window may be on another monitor: check `Screen.AllScreens` before taking screenshots.
 2. Turn on **Developer mode** (top right).
 3. **Load unpacked** → in the folder dialog type `%LOCALAPPDATA%\PhoneBox\youtube-sync\extension` in the path box,
@@ -125,7 +124,9 @@ Other origins get 403. The phone reaches the server only over USB (`adb reverse`
 - Panel buttons live in `shortcuts[]` (`{id,label,icon,color,cmd,args,cwd,toggle}`), shown in array order; `cmd` is
   started like Run (path, URI such as `ms-screenclip:`, or `builtin:*`) with `args`. `POST /api/run/<id>` runs one
   as if tapped on the phone (useful for testing).
-- `install.ps1` keeps `extensions` first in `shortcuts[]` and points `snip` at Snagit; both are idempotent.
+- `install.ps1` points `snip` at Snagit and removes an `extensions` shortcut left by an earlier version; idempotent.
+- The settings page cannot be patched, but a content script can add to it: `phonebox-ui.js` inserts a button before
+  `#langSel` in the top bar (`header`: `#langSel`, `#openPhone`, `#revert`, `#save`).
 - Custom HTML widget: `{type:"html", options:{url}}` shows `url` in an iframe with
   `sandbox="allow-scripts allow-same-origin allow-forms allow-modals allow-downloads"` and `allow="fullscreen; autoplay"`
   (Android 7+). Without `url`, `options.html` runs in a sandbox and gets data via `phonebox.on('state'|'push'|…)`.

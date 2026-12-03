@@ -6,8 +6,8 @@ aynı video, aynı saniye. Ses PC'den gelir, telefon varsayılan olarak sessizdi
 - Oynat / durdur, ileri-geri sarma ve hız telefona yansır.
 - Telefondaki panelde **⏮ ⏭** bağlı sekmeyi önceki / sonraki videoya geçirir, **🔇/🔊** telefonun sesini açar/kapatır.
 - Kurulum, panelin **Snip** kısayolunu (Snagit kuruluysa) Snagit'e bağlar.
-- Panelin Kısayollar sayfasının en başına **Eklentiler** eklenir: varsayılan tarayıcının (Brave, Chrome, Edge,
-  Vivaldi, Opera) eklentiler sayfasını açar.
+- PhoneBox ayarlar sayfasının üst çubuğuna, dil menüsünün soluna **🧩** düğmesi eklenir: tarayıcının eklentiler
+  sayfasını açar (düğme eklentiden gelir; eklenti yüklü tarayıcıda görünür).
 
 ## Kurulum (tek komut)
 

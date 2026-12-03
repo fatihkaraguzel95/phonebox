@@ -46,6 +46,8 @@ chrome.action.onClicked.addListener(async (tab) => {
 });
 
 chrome.runtime.onMessage.addListener((msg, sender) => {
+  // the 🧩 button on the PhoneBox settings page; Brave, Edge, Vivaldi and Opera map chrome:// to their own pages
+  if (msg?.type === 'openExtensions') { chrome.tabs.create({ url: 'chrome://extensions', index: sender.tab ? sender.tab.index + 1 : undefined }); return; }
   if (msg?.type !== 'state' || !sender.tab) return;
   getLinked().then(async (linked) => {
     if (linked !== sender.tab.id) return;
